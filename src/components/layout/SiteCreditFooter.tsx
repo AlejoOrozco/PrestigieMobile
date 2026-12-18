@@ -1,5 +1,6 @@
 import { BRAND_CHAMPAGNE } from '../../constants/brandColors'
 import logoSrc from '../../assets/mock/pretigiemobilelogo.webp'
+import zazLogoSrc from '../../assets/zaz-logo.svg'
 import { Container } from './Container'
 
 export type SiteCreditFooterProps = {
@@ -7,6 +8,8 @@ export type SiteCreditFooterProps = {
   /** Set false when a parent element owns `id="recursos"` (e.g. landing mobile). */
   withRecursosAnchor?: boolean
 }
+
+const ZAZ_AGENCY_URL = 'https://www.zaz.agency'
 
 const linkClass =
   'underline decoration-white/25 underline-offset-2 transition-colors hover:text-white/80 hover:decoration-white/40'
@@ -57,15 +60,23 @@ export function SiteCreditFooter({
               </a>
             </p>
             <p className="mt-2 text-balance text-xs leading-relaxed text-white/55 sm:text-sm md:text-pretty">
-              Este sitio web fue creado por el equipo de{' '}
+              Esta página fue creada por{' '}
               <a
-                href="https://simplexa-labs.vercel.app/"
+                href={ZAZ_AGENCY_URL}
                 target="_blank"
                 rel="noopener noreferrer"
-                className={linkClass}
-                style={{ color: BRAND_CHAMPAGNE }}
+                className="group inline-flex items-center gap-1.5 align-middle"
               >
-                Simplexa Labs
+                <img
+                  src={zazLogoSrc}
+                  alt=""
+                  className="size-4 object-contain opacity-45 transition-opacity group-hover:opacity-75 sm:size-5"
+                  loading="lazy"
+                  decoding="async"
+                />
+                <span className={linkClass} style={{ color: BRAND_CHAMPAGNE }}>
+                  zaz
+                </span>
               </a>
               .
             </p>
