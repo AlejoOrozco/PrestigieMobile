@@ -1,8 +1,87 @@
 .shiny-text {
   display: inline-block;
   overflow: visible;
-  /* background-clip: text encoge la caja; damos aire para ascendentes/descendentes */
   line-height: 1.35;
   padding-block: 0.14em;
   padding-inline: 0.02em;
+  background-image: linear-gradient(
+    var(--shiny-spread, 120deg),
+    var(--shiny-color, #b5b5b5) 0%,
+    var(--shiny-color, #b5b5b5) 35%,
+    var(--shiny-shine, #ffffff) 50%,
+    var(--shiny-color, #b5b5b5) 65%,
+    var(--shiny-color, #b5b5b5) 100%
+  );
+  background-size: 200% auto;
+  background-clip: text;
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  animation: shiny-text-sweep var(--shiny-duration, 4s) linear infinite;
+}
+
+.shiny-text--right {
+  animation-name: shiny-text-sweep-right;
+}
+
+.shiny-text--yoyo {
+  animation-name: shiny-text-sweep-yoyo;
+  animation-timing-function: ease-in-out;
+}
+
+.shiny-text--disabled {
+  animation: none;
+  background-image: none;
+  -webkit-text-fill-color: var(--shiny-color, #b5b5b5);
+  color: var(--shiny-color, #b5b5b5);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .shiny-text--pause-hover:hover {
+    animation-play-state: paused;
+  }
+}
+
+@keyframes shiny-text-sweep {
+  0% {
+    background-position: 150% center;
+  }
+  75% {
+    background-position: -50% center;
+  }
+  100% {
+    background-position: -50% center;
+  }
+}
+
+@keyframes shiny-text-sweep-right {
+  0% {
+    background-position: -50% center;
+  }
+  75% {
+    background-position: 150% center;
+  }
+  100% {
+    background-position: 150% center;
+  }
+}
+
+@keyframes shiny-text-sweep-yoyo {
+  0% {
+    background-position: 150% center;
+  }
+  50% {
+    background-position: -50% center;
+  }
+  100% {
+    background-position: 150% center;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .shiny-text {
+    animation: none;
+    background-image: none;
+    -webkit-text-fill-color: var(--shiny-color, #b5b5b5);
+    color: var(--shiny-color, #b5b5b5);
+  }
 }

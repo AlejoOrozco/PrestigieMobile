@@ -1,59 +1,111 @@
-import { useState } from 'react'
+import { lazy, Suspense, useCallback, useEffect, useState } from 'react'
+import {
+  pathFromView,
+  viewFromPath,
+  type AppView,
+} from './constants/app-routes'
+import { SEO_AIRPODS, SEO_IPHONES, SEO_LANDING } from './constants/seo'
+import { usePageSeo } from './hooks/use-page-seo'
 import { LandingPage } from './pages/LandingPage'
-import { ProductsIphonesTestPage } from './pages/ProductsIphonesTestPage'
-import { ProductsTestPage } from './pages/ProductsTestPage'
 
-type AppView = 'landing' | 'products-airpods' | 'products-iphones'
+const ProductsIphonesTestPage = lazy(() =>
+  import('./pages/ProductsIphonesTestPage').then((module) => ({
+    default: module.ProductsIphonesTestPage,
+  })),
+)
+const ProductsTestPage = lazy(() =>
+  import('./pages/ProductsTestPage').then((module) => ({
+    default: module.ProductsTestPage,
+  })),
+)
 
-function scrollToRecursosAfterNav() {
-  window.setTimeout(() => {
-    document.getElementById('recursos')?.scrollIntoView({
-      behavior: 'smooth',
-      block: 'start',
+const SEO_BY_VIEW = {
+  landing: SEO_LANDING,
+  'products-iphones': SEO_IPHONES,
+  'products-airpods': SEO_AIRPODS,
+} as const
+
+function scrollToRecursosAfterNav(): void {
+  requestAnimationFrame(() => {
+    requestAnimationFrame(() => {
+      document.getElementById('recursos')?.scrollIntoView({
+        behavior: 'smooth',
+        block: 'start',
+      })
     })
-  }, 150)
+  })
+}
+
+function CatalogFallback() {
+  return <div className="min-h-[100dvh] bg-black" />
 }
 
 function App() {
-  const [view, setView] = useState<AppView>('landing')
+  const [view, setView] = useState<AppView>(() =>
+    viewFromPath(window.location.pathname),
+  )
+
+  usePageSeo(SEO_BY_VIEW[view])
+
+  useEffect(() => {
+    const onPopState = () => {
+      setView(viewFromPath(window.location.pathname))
+    }
+    window.addEventListener('popstate', onPopState)
+    return () => window.removeEventListener('popstate', onPopState)
+  }, [])
+
+  const navigate = useCallback((nextView: AppView) => {
+    const nextPath = pathFromView(nextView)
+    if (window.location.pathname !== nextPath) {
+      window.history.pushState({}, '', nextPath)
+    }
+    setView(nextView)
+    window.scrollTo(0, 0)
+  }, [])
+
+  const openProducts = useCallback(
+    (category: 'airpods' | 'iphones') => {
+      navigate(category === 'iphones' ? 'products-iphones' : 'products-airpods')
+    },
+    [navigate],
+  )
 
   if (view === 'products-airpods') {
     return (
-      <ProductsTestPage
-        onInicio={() => setView('landing')}
-        onRecursos={() => {
-          setView('landing')
-          scrollToRecursosAfterNav()
-        }}
-        onOpenProducts={(category) =>
-          setView(category === 'iphones' ? 'products-iphones' : 'products-airpods')
-        }
-      />
+      <Suspense fallback={<CatalogFallback />}>
+        <ProductsTestPage
+          onInicio={() => navigate('landing')}
+          onRecursos={() => {
+            navigate('landing')
+            scrollToRecursosAfterNav()
+          }}
+          onOpenProducts={openProducts}
+        />
+      </Suspense>
     )
   }
 
   if (view === 'products-iphones') {
     return (
-      <ProductsIphonesTestPage
-        onInicio={() => setView('landing')}
-        onRecursos={() => {
-          setView('landing')
-          scrollToRecursosAfterNav()
-        }}
-        onOpenProducts={(category) =>
-          setView(category === 'iphones' ? 'products-iphones' : 'products-airpods')
-        }
-      />
+      <Suspense fallback={<CatalogFallback />}>
+        <ProductsIphonesTestPage
+          onInicio={() => navigate('landing')}
+          onRecursos={() => {
+            navigate('landing')
+            scrollToRecursosAfterNav()
+          }}
+          onOpenProducts={openProducts}
+        />
+      </Suspense>
     )
   }
 
   return (
     <LandingPage
-      onViewProducts={() => setView('products-airpods')}
-      onViewIphoneProducts={() => setView('products-iphones')}
-      onOpenProducts={(category) =>
-        setView(category === 'iphones' ? 'products-iphones' : 'products-airpods')
-      }
+      onViewProducts={() => navigate('products-airpods')}
+      onViewIphoneProducts={() => navigate('products-iphones')}
+      onOpenProducts={openProducts}
     />
   )
 }

@@ -39,7 +39,7 @@ export function SiteCreditFooter({
           <div className="flex shrink-0 justify-center self-center md:justify-self-start md:justify-start">
             <img
               src={logoSrc}
-              alt="Prestigie Mobile"
+              alt="Prestigie Mobile, dispositivos Apple en Medellín"
               className="h-14 w-auto object-contain sm:h-16 md:h-24"
               loading="lazy"
               decoding="async"
@@ -47,7 +47,11 @@ export function SiteCreditFooter({
           </div>
 
           <div className="w-full min-w-0 md:min-w-0">
-            <p className="text-balance text-xs leading-relaxed text-white/55 sm:text-sm md:text-pretty">
+            <p className="text-balance text-xs leading-relaxed text-white/70 sm:text-sm md:text-pretty">
+              Prestigie Mobile vende dispositivos Apple de alta calidad a bajo
+              precio en Medellín: iPhones usados y certificados y AirPods.
+            </p>
+            <p className="mt-2 text-balance text-xs leading-relaxed text-white/55 sm:text-sm md:text-pretty">
               Todos los derechos reservados para{' '}
               <a
                 href="https://www.prestigiemobile.com"

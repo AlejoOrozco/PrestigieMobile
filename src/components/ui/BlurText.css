@@ -1,0 +1,29 @@
+.blur-text-item {
+  display: inline-block;
+  opacity: 0;
+  transform: translate3d(0, -12px, 0);
+}
+
+.blur-text-item--from-bottom {
+  transform: translate3d(0, 12px, 0);
+}
+
+.blur-text-item--in {
+  animation: blur-text-in 0.55s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+@keyframes blur-text-in {
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .blur-text-item,
+  .blur-text-item--in {
+    animation: none;
+    opacity: 1;
+    transform: none;
+  }
+}

@@ -9,6 +9,7 @@ import serie3_1 from '../assets/mock/products/Serie 3/serie3_1.webp'
 import serie3_2 from '../assets/mock/products/Serie 3/serie3_2.webp'
 import serie3_main from '../assets/mock/products/Serie 3/serie3_main.webp'
 
+import { SEO_AIRPODS } from '../constants/seo'
 import {
   ProductCatalogPage,
   type CatalogProduct,
@@ -68,7 +69,8 @@ export function ProductsTestPage({
       onOpenProductsAirPods={() => onOpenProducts('airpods')}
       onOpenProductsiPhones={() => onOpenProducts('iphones')}
       products={AIRPODS_PRODUCTS}
-      heading="AirPods"
+      heading={SEO_AIRPODS.h1}
+      intro="AirPods certificados y revisados, con alta calidad y bajo precio en Medellín."
     />
   )
 }

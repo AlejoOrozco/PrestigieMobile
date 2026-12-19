@@ -1,11 +1,12 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { motion, type Variants } from 'motion/react'
+import { ProductCardImages } from '../components/catalog/product-card-images'
 import { Container } from '../components/layout/Container'
 import { Header } from '../components/layout/Header'
 import { SiteCreditFooter } from '../components/layout/SiteCreditFooter'
 import LightRays from '../components/ui/LightRays'
 import { WhatsAppFloatingButton } from '../components/ui/WhatsAppFloatingButton'
 import { BRAND_CHAMPAGNE } from '../constants/brandColors'
+import { whatsappUrlWithText } from '../lib/whatsapp'
 
 export type CatalogProduct = {
   id: string
@@ -29,6 +30,7 @@ export type ProductCatalogPageProps = {
   onRecursos: () => void
   products: CatalogProduct[]
   heading: string
+  intro?: string
   enableFilters?: boolean
   defaultViewLabel?: string
   mostWantedProductIds?: string[]
@@ -43,138 +45,12 @@ function formatCOP(amount: number) {
   }).format(amount)
 }
 
-function whatsappPhoneDigits(): string | undefined {
-  const raw = import.meta.env.WHATSAPP_PHONE_E164 ?? ''
-    .trim()
-    .replace(/^["']|["']$/g, '')
-  const digits = raw.replace(/\D/g, '')
-  return digits.length > 0 ? digits : undefined
-}
-
 function whatsappUrlForProduct(p: CatalogProduct): string {
-  const phone = whatsappPhoneDigits()
-  if (!phone) return '#'
-
   const isIphone = p.category.trim().toLowerCase() === 'iphone'
   const text = isIphone
     ? `Hola, me interesa el ${p.name}, ¿me podrías dar más información por favor?`
     : `Hola, me interesan los ${p.name}, ¿me podrías dar más información por favor?`
-
-  return `https://wa.me/${phone}?text=${encodeURIComponent(text)}`
-}
-
-function whatsappUrlWithText(text: string): string {
-  const phone = whatsappPhoneDigits()
-  if (!phone) return '#'
-  return `https://wa.me/${phone}?text=${encodeURIComponent(text)}`
-}
-
-const IMAGE_ROTATE_MS = 3800
-
-const CARD_BLUR_STEP_DURATION = 0.58
-const CARD_BLUR_STEPS = 2
-const CARD_BLUR_TOTAL_DURATION = CARD_BLUR_STEP_DURATION * CARD_BLUR_STEPS
-
-const cardListVariants: Variants = {
-  hidden: {},
-  visible: {
-    transition: {
-      staggerChildren: 0.22,
-      delayChildren: 0.1,
-    },
-  },
-}
-
-const cardItemVariants: Variants = {
-  hidden: {
-    opacity: 0,
-    y: -50,
-    filter: 'blur(10px)',
-  },
-  visible: {
-    opacity: [0, 0.5, 1],
-    y: [-50, 5, 0],
-    filter: ['blur(10px)', 'blur(5px)', 'blur(0px)'],
-    transition: {
-      duration: CARD_BLUR_TOTAL_DURATION,
-      times: [0, 0.5, 1],
-      ease: [0, 0, 1, 1],
-    },
-  },
-}
-
-function ProductCardImages({
-  name,
-  urls,
-}: {
-  name: string
-  urls: string[]
-}) {
-  const [idx, setIdx] = useState(0)
-
-  useEffect(() => {
-    if (urls.length <= 1) return
-    const t = window.setInterval(() => {
-      setIdx((i) => (i + 1) % urls.length)
-    }, IMAGE_ROTATE_MS)
-    return () => window.clearInterval(t)
-  }, [urls.length])
-
-  return (
-    <div className="relative w-full">
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-x-4 -bottom-2 z-[1] h-7 rounded-full bg-[radial-gradient(ellipse_at_center,rgba(201,168,130,0.2)_0%,rgba(201,168,130,0.08)_42%,transparent_75%)] blur-md"
-      />
-      <div
-        className="relative z-[2] aspect-[4/3] w-full max-h-[min(22vh,96px)] overflow-hidden rounded-lg bg-white/[0.06] sm:max-h-[120px]"
-        style={{
-          maskImage:
-            'linear-gradient(to bottom, black 0%, black 80%, transparent 100%)',
-          WebkitMaskImage:
-            'linear-gradient(to bottom, black 0%, black 80%, transparent 100%)',
-        }}
-      >
-      {urls.map((src, i) => (
-        <img
-          key={`${src}-${i}`}
-          src={src}
-          alt=""
-          loading={i === 0 ? 'eager' : 'lazy'}
-          className="absolute inset-0 h-full w-full object-cover transition-opacity duration-500"
-          style={{
-            opacity: i === idx ? 1 : 0,
-            maskImage:
-              'radial-gradient(120% 95% at 50% 48%, black 58%, transparent 100%)',
-            WebkitMaskImage:
-              'radial-gradient(120% 95% at 50% 48%, black 58%, transparent 100%)',
-          }}
-        />
-      ))}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-0 bg-[linear-gradient(180deg,rgba(0,0,0,0.28)_0%,rgba(0,0,0,0.04)_36%,rgba(0,0,0,0.62)_100%)]"
-      />
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-0 bg-[radial-gradient(140%_100%_at_50%_55%,transparent_45%,rgba(0,0,0,0.45)_100%)] ring-1 ring-inset ring-white/10"
-        style={{
-          maskImage:
-            'radial-gradient(120% 90% at 50% 55%, transparent 56%, black 100%)',
-          WebkitMaskImage:
-            'radial-gradient(120% 90% at 50% 55%, transparent 56%, black 100%)',
-        }}
-      />
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-x-0 bottom-0 h-10 bg-gradient-to-t from-[#090909] via-[#090909]/75 to-transparent"
-      />
-      <span className="sr-only">
-        {name}: imagen {idx + 1} de {urls.length}
-      </span>
-      </div>
-    </div>
-  )
+  return whatsappUrlWithText(text)
 }
 
 export function ProductCatalogPage({
@@ -184,6 +60,7 @@ export function ProductCatalogPage({
   onRecursos,
   products,
   heading,
+  intro,
   enableFilters = false,
   defaultViewLabel = 'Los mas deseados',
   mostWantedProductIds = [],
@@ -365,6 +242,11 @@ export function ProductCatalogPage({
             <h1 className="shrink-0 text-lg font-semibold tracking-tight text-white sm:text-xl">
               {heading}
             </h1>
+            {intro ? (
+              <p className="mt-1.5 max-w-2xl text-xs leading-relaxed text-white/70 sm:text-sm">
+                {intro}
+              </p>
+            ) : null}
 
             {enableFilters ? (
               <section className="mt-3 rounded-xl border border-[#c9a882]/25 bg-white/[0.03] p-3 shadow-[0_16px_48px_-32px_rgba(201,168,130,0.35)] backdrop-blur-sm sm:mt-4">
@@ -538,20 +420,17 @@ export function ProductCatalogPage({
               </section>
             ) : null}
 
-            <motion.ul
+            <ul
               className={[
                 'mt-3 grid gap-2 max-sm:grid-cols-2 sm:mt-4 sm:gap-4',
                 'sm:[grid-template-columns:repeat(auto-fit,minmax(220px,1fr))]',
               ].join(' ')}
-              variants={cardListVariants}
-              initial="hidden"
-              animate="visible"
             >
-              {filteredProducts.map((p) => (
-                <motion.li
+              {filteredProducts.map((p, index) => (
+                <li
                   key={p.id}
-                  className="min-w-0 [will-change:transform,opacity,filter]"
-                  variants={cardItemVariants}
+                  className="catalog-card-enter min-w-0"
+                  style={{ animationDelay: `${Math.min(index, 8) * 40}ms` }}
                 >
                   <article className="flex h-full w-full min-w-0 flex-col overflow-hidden rounded-lg border border-[#c9a882]/25 bg-white/[0.03] p-2 shadow-[0_16px_48px_-32px_rgba(201,168,130,0.35)] transition-colors hover:border-[#c9a882]/45 sm:rounded-xl sm:p-3">
                     <div className="shrink-0">
@@ -610,9 +489,9 @@ export function ProductCatalogPage({
                       </a>
                     </div>
                   </article>
-                </motion.li>
+                </li>
               ))}
-            </motion.ul>
+            </ul>
 
             {enableFilters && hasActiveFilters && filteredProducts.length === 0 ? (
               <div className="mt-4 rounded-xl border border-[#c9a882]/25 bg-white/[0.03] p-4 text-center text-sm text-white/80 shadow-[0_16px_48px_-32px_rgba(201,168,130,0.35)] backdrop-blur-sm">

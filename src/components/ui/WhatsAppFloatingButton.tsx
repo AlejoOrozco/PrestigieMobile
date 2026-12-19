@@ -1,23 +1,9 @@
 import { BRAND_CHAMPAGNE } from '../../constants/brandColors'
+import { whatsappUrlWithText } from '../../lib/whatsapp'
 
 type WhatsAppFloatingButtonProps = {
   message: string
   className?: string
-}
-
-function whatsappPhoneDigits(): string | undefined {
-  const raw = import.meta.env.WHATSAPP_PHONE_E164 ?? ''
-  const trimmed = String(raw)
-    .trim()
-    .replace(/^["']|["']$/g, '')
-  const digits = trimmed.replace(/\D/g, '')
-  return digits.length > 0 ? digits : undefined
-}
-
-function whatsappUrlWithText(text: string): string {
-  const phone = whatsappPhoneDigits()
-  if (!phone) return '#'
-  return `https://wa.me/${phone}?text=${encodeURIComponent(text)}`
 }
 
 export function WhatsAppFloatingButton({

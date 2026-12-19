@@ -1,7 +1,9 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
+import { APP_PATHS } from '../../constants/app-routes'
 import { BRAND_CHAMPAGNE } from '../../constants/brandColors'
 import { Container } from './Container'
+import { HeaderNavControl } from './HeaderNavControl'
 
 type HeaderProps = {
   className?: string
@@ -99,7 +101,7 @@ export function Header({
       className={[
         'relative border-b border-white/[0.08]',
         'bg-black/15 supports-[backdrop-filter]:bg-black/20',
-        'backdrop-blur-2xl backdrop-saturate-150',
+        'backdrop-blur-md md:backdrop-blur-xl md:backdrop-saturate-150',
         'shadow-[0_12px_40px_-18px_rgba(0,0,0,0.65)]',
         className,
         'z-50',
@@ -109,46 +111,26 @@ export function Header({
     >
       <Container className="relative flex h-14 items-center justify-between sm:h-16 md:h-[4.5rem]">
         <div className="flex min-w-0 items-center gap-2 sm:gap-3">
-          {onInicio ? (
-            <button
-              type="button"
-              onClick={goInicio}
-              className="truncate text-left text-sm font-medium tracking-wide transition-opacity hover:opacity-90 sm:text-base"
-              style={{ color: BRAND_CHAMPAGNE }}
-            >
-              Pretigie Mobile
-            </button>
-          ) : (
-            <a
-              href="#inicio"
-              className="truncate text-sm font-medium tracking-wide sm:text-base"
-              style={{ color: BRAND_CHAMPAGNE }}
-            >
-              Pretigie Mobile
-            </a>
-          )}
+          <HeaderNavControl
+            href={APP_PATHS.landing}
+            onClick={onInicio ? goInicio : undefined}
+            className="truncate text-left text-sm font-medium tracking-wide transition-opacity hover:opacity-90 sm:text-base"
+          >
+            <span style={{ color: BRAND_CHAMPAGNE }}>Prestigie Mobile</span>
+          </HeaderNavControl>
         </div>
 
         <nav
           className="hidden items-center gap-8 text-sm md:flex"
           style={{ color: BRAND_CHAMPAGNE }}
         >
-          {onInicio ? (
-            <button
-              type="button"
-              onClick={onInicio}
-              className="opacity-[0.88] transition-opacity hover:opacity-100"
-            >
-              Inicio
-            </button>
-          ) : (
-            <a
-              href="#inicio"
-              className="opacity-[0.88] transition-opacity hover:opacity-100"
-            >
-              Inicio
-            </a>
-          )}
+          <HeaderNavControl
+            href={APP_PATHS.landing}
+            onClick={onInicio}
+            className="opacity-[0.88] transition-opacity hover:opacity-100"
+          >
+            Inicio
+          </HeaderNavControl>
 
           <div
             className="relative"
@@ -172,43 +154,34 @@ export function Header({
                 className="absolute left-1/2 top-full z-50 min-w-[10.5rem] -translate-x-1/2 pt-2"
               >
                 <div className="overflow-hidden rounded-lg border border-white/[0.12] bg-black/90 py-1 shadow-[0_16px_48px_-12px_rgba(0,0,0,0.85)] backdrop-blur-xl">
-                  <button
-                    type="button"
+                  <HeaderNavControl
+                    href={APP_PATHS['products-iphones']}
+                    onClick={handleIphones}
                     role="menuitem"
                     className="block w-full px-4 py-2.5 text-left text-sm transition-colors hover:bg-white/[0.06]"
-                    onClick={handleIphones}
                   >
                     iPhones
-                  </button>
-                  <button
-                    type="button"
+                  </HeaderNavControl>
+                  <HeaderNavControl
+                    href={APP_PATHS['products-airpods']}
+                    onClick={handleAirPods}
                     role="menuitem"
                     className="block w-full px-4 py-2.5 text-left text-sm transition-colors hover:bg-white/[0.06]"
-                    onClick={handleAirPods}
                   >
                     AirPods
-                  </button>
+                  </HeaderNavControl>
                 </div>
               </div>
             ) : null}
           </div>
 
-          {onRecursos ? (
-            <button
-              type="button"
-              onClick={onRecursos}
-              className="opacity-[0.88] transition-opacity hover:opacity-100"
-            >
-              Recursos
-            </button>
-          ) : (
-            <a
-              href="#recursos"
-              className="opacity-[0.88] transition-opacity hover:opacity-100"
-            >
-              Recursos
-            </a>
-          )}
+          <HeaderNavControl
+            href="/#recursos"
+            onClick={onRecursos ?? goRecursos}
+            className="opacity-[0.88] transition-opacity hover:opacity-100"
+          >
+            Recursos
+          </HeaderNavControl>
         </nav>
 
         <div className="flex shrink-0 items-center gap-2 md:contents">
@@ -271,23 +244,13 @@ export function Header({
                   style={{ color: BRAND_CHAMPAGNE }}
                   onClick={(e) => e.stopPropagation()}
                 >
-                  {onInicio ? (
-                    <button
-                      type="button"
-                      className="rounded-lg py-3 text-left font-medium"
-                      onClick={goInicio}
-                    >
-                      Inicio
-                    </button>
-                  ) : (
-                    <a
-                      href="#inicio"
-                      className="rounded-lg py-3 font-medium"
-                      onClick={closeMobileMenu}
-                    >
-                      Inicio
-                    </a>
-                  )}
+                  <HeaderNavControl
+                    href={APP_PATHS.landing}
+                    onClick={goInicio}
+                    className="block rounded-lg py-3 text-left font-medium"
+                  >
+                    Inicio
+                  </HeaderNavControl>
 
                   <div className="border-t border-white/10 pt-2">
                     <button
@@ -301,41 +264,31 @@ export function Header({
                     </button>
                     {mobileProductsOpen ? (
                       <div className="ml-2 flex flex-col border-l border-white/10 pl-3">
-                        <button
-                          type="button"
-                          className="py-2.5 text-left text-[15px] text-white/90"
+                        <HeaderNavControl
+                          href={APP_PATHS['products-iphones']}
                           onClick={handleIphones}
+                          className="block py-2.5 text-left text-[15px] text-white/90"
                         >
                           iPhones
-                        </button>
-                        <button
-                          type="button"
-                          className="py-2.5 text-left text-[15px] text-white/90"
+                        </HeaderNavControl>
+                        <HeaderNavControl
+                          href={APP_PATHS['products-airpods']}
                           onClick={handleAirPods}
+                          className="block py-2.5 text-left text-[15px] text-white/90"
                         >
                           AirPods
-                        </button>
+                        </HeaderNavControl>
                       </div>
                     ) : null}
                   </div>
 
-                  {onRecursos ? (
-                    <button
-                      type="button"
-                      className="rounded-lg py-3 text-left font-medium"
-                      onClick={goRecursos}
-                    >
-                      Recursos
-                    </button>
-                  ) : (
-                    <a
-                      href="#recursos"
-                      className="rounded-lg py-3 font-medium"
-                      onClick={closeMobileMenu}
-                    >
-                      Recursos
-                    </a>
-                  )}
+                  <HeaderNavControl
+                    href="/#recursos"
+                    onClick={goRecursos}
+                    className="block rounded-lg py-3 text-left font-medium"
+                  >
+                    Recursos
+                  </HeaderNavControl>
                 </nav>
               </div>
             </>,

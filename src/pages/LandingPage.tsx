@@ -1,11 +1,8 @@
-import { useEffect, useState } from 'react'
+import { lazy, Suspense, useState } from 'react'
 import { HeroSection } from '../components/features/hero/HeroSection'
 import { Header } from '../components/layout/Header'
 import { SiteCreditFooter } from '../components/layout/SiteCreditFooter'
-import {
-  ScrollVideoSection,
-  type ScrollVideoPhase,
-} from '../components/ScrollVideoSection'
+import type { ScrollVideoPhase } from '../components/scroll-video-phase'
 import { BRAND_CHAMPAGNE } from '../constants/brandColors'
 import {
   SCROLL_VIDEO_COPY_AIRPODS,
@@ -14,10 +11,11 @@ import {
 import LightRays from '../components/ui/LightRays'
 import { WhatsAppFloatingButton } from '../components/ui/WhatsAppFloatingButton'
 
-import videoAirpods1 from '../video/secuences/Secuence1.mp4'
-import videoAirpods2 from '../video/secuences/Secuence2.mp4'
-import videoIphone1 from '../video/secuences/Iphone/Seecuence1iphone.mp4'
-import videoIphone2 from '../video/secuences/Iphone/Secuence2iphone.mp4'
+const ScrollVideoSection = lazy(() =>
+  import('../components/ScrollVideoSection').then((module) => ({
+    default: module.ScrollVideoSection,
+  })),
+)
 
 const AIRPODS_SCROLL_ID = 'airpods-scroll-experience'
 const IPHONE_SCROLL_ID = 'iphone-scroll-experience'
@@ -26,6 +24,12 @@ type LandingPageProps = {
   onViewProducts?: () => void
   onViewIphoneProducts?: () => void
   onOpenProducts?: (category: 'airpods' | 'iphones') => void
+}
+
+function scrollSectionIntoView(sectionId: string): void {
+  document
+    .getElementById(sectionId)
+    ?.scrollIntoView({ behavior: 'smooth', block: 'start' })
 }
 
 export function LandingPage({
@@ -37,29 +41,8 @@ export function LandingPage({
   const [iphoneScrollActive, setIphoneScrollActive] = useState(false)
   const [scrollPhase, setScrollPhase] = useState<ScrollVideoPhase | null>(null)
 
-  useEffect(() => {
-    if (!airpodsScrollActive) return
-    const timer = setTimeout(() => {
-      document
-        .getElementById(AIRPODS_SCROLL_ID)
-        ?.scrollIntoView({ behavior: 'smooth', block: 'start' })
-    }, 100)
-    return () => clearTimeout(timer)
-  }, [airpodsScrollActive])
-
-  useEffect(() => {
-    if (!iphoneScrollActive) return
-    const timer = setTimeout(() => {
-      document
-        .getElementById(IPHONE_SCROLL_ID)
-        ?.scrollIntoView({ behavior: 'smooth', block: 'start' })
-    }, 100)
-    return () => clearTimeout(timer)
-  }, [iphoneScrollActive])
-
-  const hideHeaderDuringVideo =
-    (airpodsScrollActive || iphoneScrollActive) && scrollPhase !== null
-
+  const videoExperienceActive = airpodsScrollActive || iphoneScrollActive
+  const hideHeaderDuringVideo = videoExperienceActive && scrollPhase !== null
   const goToIphoneProducts = () => onOpenProducts?.('iphones')
 
   return (
@@ -81,6 +64,7 @@ export function LandingPage({
           pulsating={false}
           fadeDistance={1.15}
           saturation={0.92}
+          paused={videoExperienceActive}
           className="opacity-90"
         />
         <div className="absolute inset-0 bg-[radial-gradient(ellipse_120%_100%_at_50%_100%,rgba(0,0,0,0.75)_0%,transparent_55%)]" />
@@ -89,21 +73,13 @@ export function LandingPage({
 
       <Header
         className={hideHeaderDuringVideo ? 'hidden' : 'sticky top-0'}
-        onInicio={() =>
-          document
-            .getElementById('inicio')
-            ?.scrollIntoView({ behavior: 'smooth', block: 'start' })
-        }
+        onInicio={() => scrollSectionIntoView('inicio')}
         onOpenProductsAirPods={() => onOpenProducts?.('airpods')}
         onOpenProductsiPhones={() => onOpenProducts?.('iphones')}
-        onRecursos={() =>
-          document
-            .getElementById('recursos')
-            ?.scrollIntoView({ behavior: 'smooth', block: 'start' })
-        }
+        onRecursos={() => scrollSectionIntoView('recursos')}
       />
 
-      <div className="relative z-10 overflow-visible">
+      <main className="relative z-10 overflow-visible">
         <HeroSection
           onExploreAirPods={() => {
             setIphoneScrollActive(false)
@@ -116,41 +92,40 @@ export function LandingPage({
             setScrollPhase('seq1')
           }}
         />
-      </div>
 
-      {airpodsScrollActive ? (
-        <ScrollVideoSection
-          id={AIRPODS_SCROLL_ID}
-          videoSrc1={videoAirpods1}
-          videoSrc2={videoAirpods2}
-          copy={SCROLL_VIDEO_COPY_AIRPODS}
-          onViewProducts={onViewProducts}
-          onGoToProducts={goToIphoneProducts}
-          onPhaseChange={setScrollPhase}
-        />
-      ) : null}
+        {airpodsScrollActive ? (
+          <Suspense fallback={<div className="min-h-[100dvh] bg-black" />}>
+            <ScrollVideoSection
+              id={AIRPODS_SCROLL_ID}
+              experience="airpods"
+              copy={SCROLL_VIDEO_COPY_AIRPODS}
+              onViewProducts={onViewProducts}
+              onGoToProducts={goToIphoneProducts}
+              onPhaseChange={setScrollPhase}
+            />
+          </Suspense>
+        ) : null}
 
-      {iphoneScrollActive ? (
-        <ScrollVideoSection
-          id={IPHONE_SCROLL_ID}
-          videoSrc1={videoIphone1}
-          videoSrc2={videoIphone2}
-          copy={SCROLL_VIDEO_COPY_IPHONE}
-          onViewProducts={onViewIphoneProducts}
-          onGoToProducts={goToIphoneProducts}
-          onPhaseChange={setScrollPhase}
-        />
-      ) : null}
+        {iphoneScrollActive ? (
+          <Suspense fallback={<div className="min-h-[100dvh] bg-black" />}>
+            <ScrollVideoSection
+              id={IPHONE_SCROLL_ID}
+              experience="iphones"
+              copy={SCROLL_VIDEO_COPY_IPHONE}
+              onViewProducts={onViewIphoneProducts}
+              onGoToProducts={goToIphoneProducts}
+              onPhaseChange={setScrollPhase}
+            />
+          </Suspense>
+        ) : null}
+      </main>
 
       <section
         id="recursos"
         tabIndex={-1}
-        className="scroll-mt-20 shrink-0 outline-none max-md:h-0 max-md:overflow-hidden max-md:p-0"
+        className="scroll-mt-20 shrink-0 outline-none"
       >
-        <SiteCreditFooter
-          withRecursosAnchor={false}
-          className="hidden md:block"
-        />
+        <SiteCreditFooter withRecursosAnchor={false} />
       </section>
       <WhatsAppFloatingButton message="hola, vengo de la pagina web, me podrias ayudar?" />
     </div>

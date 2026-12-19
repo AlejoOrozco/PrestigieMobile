@@ -1,3 +1,4 @@
+import { SEO_IPHONES } from '../constants/seo'
 import {
   ProductCatalogPage,
   type CatalogProduct,
@@ -23,7 +24,7 @@ const MOST_WANTED_IDS = [
 ]
 
 const iphoneImageModules = import.meta.glob(
-  '../assets/mock/products/Iphones/**/*.{jpg,jpeg,png,webp}',
+  '../assets/mock/products/Iphones/**/*.webp',
   { eager: true }
 ) as Record<string, { default: string }>
 
@@ -138,7 +139,8 @@ export function ProductsIphonesTestPage({
       onOpenProductsAirPods={() => onOpenProducts('airpods')}
       onOpenProductsiPhones={() => onOpenProducts('iphones')}
       products={IPHONE_PRODUCTS}
-      heading="iPhones"
+      heading={SEO_IPHONES.h1}
+      intro="Equipos Apple revisados, con batería informada y atención por WhatsApp en Medellín."
       enableFilters
       defaultViewLabel="Los mas deseados"
       mostWantedProductIds={MOST_WANTED_IDS}

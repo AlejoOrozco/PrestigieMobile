@@ -26,6 +26,7 @@ export interface LightRaysProps {
   noiseAmount?: number
   distortion?: number
   className?: string
+  paused?: boolean
 }
 
 const DEFAULT_COLOR = '#ffffff'
@@ -102,6 +103,7 @@ const LightRays: FC<LightRaysProps> = ({
   noiseAmount = 0.0,
   distortion = 0.0,
   className = '',
+  paused = false,
 }) => {
   const containerRef = useRef<HTMLDivElement>(null)
   const uniformsRef = useRef<Uniforms | null>(null)
@@ -112,6 +114,9 @@ const LightRays: FC<LightRaysProps> = ({
   const meshRef = useRef<Mesh | null>(null)
   const cleanupFunctionRef = useRef<(() => void) | null>(null)
   const [isVisible, setIsVisible] = useState(false)
+  const [isDocumentVisible, setIsDocumentVisible] = useState(
+    () => typeof document === 'undefined' || document.visibilityState === 'visible',
+  )
   const observerRef = useRef<IntersectionObserver | null>(null)
 
   useEffect(() => {
@@ -136,22 +141,32 @@ const LightRays: FC<LightRaysProps> = ({
   }, [])
 
   useEffect(() => {
-    if (!isVisible || !containerRef.current) return
+    const onVisibility = () => {
+      setIsDocumentVisible(document.visibilityState === 'visible')
+    }
+    document.addEventListener('visibilitychange', onVisibility)
+    return () => document.removeEventListener('visibilitychange', onVisibility)
+  }, [])
+
+  useEffect(() => {
+    if (!isVisible || !isDocumentVisible || paused || !containerRef.current) return
 
     if (cleanupFunctionRef.current) {
       cleanupFunctionRef.current()
       cleanupFunctionRef.current = null
     }
 
-    const initializeWebGL = async () => {
+    const initializeWebGL = () => {
       if (!containerRef.current) return
 
-      await new Promise<void>((resolve) => setTimeout(resolve, 10))
-
-      if (!containerRef.current) return
+      const isCompact =
+        window.matchMedia('(max-width: 900px), (pointer: coarse)').matches
+      const maxDpr = isCompact ? 1 : 1.5
+      const frameInterval = isCompact ? 1000 / 30 : 1000 / 45
+      let lastFrameTime = 0
 
       const renderer = new Renderer({
-        dpr: Math.min(window.devicePixelRatio, 2),
+        dpr: Math.min(window.devicePixelRatio, maxDpr),
         alpha: true,
       })
       rendererRef.current = renderer
@@ -173,7 +188,7 @@ void main() {
   gl_Position = vec4(position, 0.0, 1.0);
 }`
 
-      const frag = `precision highp float;
+      const frag = `precision mediump float;
 
 uniform float iTime;
 uniform vec2  iResolution;
@@ -300,7 +315,7 @@ void main() {
       const updatePlacement = () => {
         if (!containerRef.current || !renderer) return
 
-        renderer.dpr = Math.min(window.devicePixelRatio, 2)
+        renderer.dpr = Math.min(window.devicePixelRatio, maxDpr)
 
         const { clientWidth: wCSS, clientHeight: hCSS } = containerRef.current
         renderer.setSize(wCSS, hCSS)
@@ -320,6 +335,15 @@ void main() {
         if (!rendererRef.current || !uniformsRef.current || !meshRef.current) {
           return
         }
+        if (document.hidden) {
+          animationIdRef.current = requestAnimationFrame(loop)
+          return
+        }
+        if (t - lastFrameTime < frameInterval) {
+          animationIdRef.current = requestAnimationFrame(loop)
+          return
+        }
+        lastFrameTime = t
 
         uniforms.iTime.value = t * 0.001
 
@@ -393,6 +417,8 @@ void main() {
     }
   }, [
     isVisible,
+    isDocumentVisible,
+    paused,
     raysOrigin,
     raysColor,
     raysSpeed,
@@ -457,8 +483,12 @@ void main() {
       mouseRef.current = { x, y }
     }
 
-    if (followMouse) {
-      window.addEventListener('mousemove', handleMouseMove)
+    const canFollowMouse =
+      followMouse &&
+      window.matchMedia('(hover: hover) and (pointer: fine)').matches
+
+    if (canFollowMouse) {
+      window.addEventListener('mousemove', handleMouseMove, { passive: true })
       return () => window.removeEventListener('mousemove', handleMouseMove)
     }
   }, [followMouse])

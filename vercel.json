@@ -1,0 +1,6 @@
+{
+  "rewrites": [
+    { "source": "/iphones", "destination": "/index.html" },
+    { "source": "/airpods", "destination": "/index.html" }
+  ]
+}
