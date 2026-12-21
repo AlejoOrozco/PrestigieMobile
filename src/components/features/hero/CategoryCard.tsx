@@ -24,11 +24,11 @@ export function CategoryCard({
         event.preventDefault()
         onActivate()
       }}
-      className="mx-auto flex w-fit max-w-[min(100%,220px)] cursor-pointer flex-col items-center gap-1.5 overflow-visible rounded-2xl text-center focus:outline-none focus-visible:ring-2 focus-visible:ring-[#c9a882]/60 focus-visible:ring-offset-2 focus-visible:ring-offset-black sm:max-w-[min(100%,300px)] sm:gap-2 md:max-w-[min(100%,340px)]"
+      className="mx-auto flex w-full max-w-[min(100%,16.5rem)] cursor-pointer flex-col items-center gap-2 overflow-visible rounded-2xl px-2 py-1 text-center focus:outline-none focus-visible:ring-2 focus-visible:ring-[#c9a882]/60 focus-visible:ring-offset-2 focus-visible:ring-offset-black min-[560px]:max-w-[min(100%,18rem)] md:max-w-[min(100%,21rem)]"
     >
       <span className="group relative isolate block w-fit max-w-full overflow-visible">
         <span
-          className="pointer-events-none absolute left-1/2 top-1/2 z-0 h-[132%] w-[116%] max-md:h-[128%] max-md:w-[112%] max-md:max-h-[min(32vh,16rem)] max-md:max-w-[min(88vw,20rem)] min-h-[6rem] min-w-[6rem] max-h-[min(38vh,20rem)] max-w-[min(92vw,22rem)] -translate-x-1/2 -translate-y-1/2 rounded-[45%] opacity-[0.65] transition-opacity duration-300 [@media(hover:hover)_and_(pointer:fine)]:group-hover:opacity-[0.92] sm:min-h-[9rem] sm:min-w-[9rem]"
+          className="pointer-events-none absolute left-1/2 top-1/2 z-0 h-[132%] w-[116%] min-h-[7.5rem] min-w-[7.5rem] max-h-[min(36vh,18rem)] max-w-[min(88vw,22rem)] -translate-x-1/2 -translate-y-1/2 rounded-[45%] opacity-[0.65] transition-opacity duration-300 [@media(hover:hover)_and_(pointer:fine)]:group-hover:opacity-[0.92] sm:min-h-[9rem] sm:min-w-[9rem]"
           aria-hidden="true"
           style={{
             background:
@@ -42,7 +42,7 @@ export function CategoryCard({
           height={536}
           loading="eager"
           decoding="async"
-          className="relative z-[1] max-h-[min(17vh,8.25rem)] w-auto max-w-full object-contain object-center transition-transform duration-300 [@media(hover:hover)_and_(pointer:fine)]:group-hover:-translate-y-1 max-md:[mask-image:none] max-md:[-webkit-mask-image:none] sm:max-h-[min(22vh,9.375rem)] md:max-h-[min(26vh,12.5rem)] md:[mask-image:radial-gradient(ellipse_95%_92%_at_50%_50%,black_52%,transparent_100%)] md:[-webkit-mask-image:radial-gradient(ellipse_95%_92%_at_50%_50%,black_52%,transparent_100%)] lg:max-h-[min(28vh,13.75rem)]"
+          className="relative z-[1] max-h-[min(18vh,8.25rem)] w-auto max-w-full object-contain object-center transition-transform duration-300 [@media(hover:hover)_and_(pointer:fine)]:group-hover:-translate-y-1 min-[560px]:max-h-[min(24vh,11rem)] md:max-h-[min(26vh,12.5rem)] md:[mask-image:radial-gradient(ellipse_95%_92%_at_50%_50%,black_52%,transparent_100%)] md:[-webkit-mask-image:radial-gradient(ellipse_95%_92%_at_50%_50%,black_52%,transparent_100%)] lg:max-h-[min(28vh,13.75rem)] [@media(min-width:768px)_and_(max-height:820px)]:max-h-[min(20vh,9.5rem)]"
         />
       </span>
 
@@ -51,7 +51,7 @@ export function CategoryCard({
         delay={80}
         animateBy="words"
         direction="top"
-        className="shrink-0 justify-center text-center text-[11px] font-medium leading-tight tracking-wide sm:text-xs"
+        className="shrink-0 justify-center text-center text-sm font-medium leading-tight tracking-wide"
         style={{ color: BRAND_CHAMPAGNE }}
       />
     </a>

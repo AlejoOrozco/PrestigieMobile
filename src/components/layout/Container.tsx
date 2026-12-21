@@ -7,9 +7,14 @@ type ContainerProps = {
 
 export function Container({ children, className }: ContainerProps) {
   return (
-    <div className={['mx-auto w-full max-w-6xl px-4', className].join(' ')}>
+    <div
+      className={['mx-auto w-full max-w-6xl', className].filter(Boolean).join(' ')}
+      style={{
+        paddingLeft: 'max(var(--page-gutter), var(--safe-left))',
+        paddingRight: 'max(var(--page-gutter), var(--safe-right))',
+      }}
+    >
       {children}
     </div>
   )
 }
-

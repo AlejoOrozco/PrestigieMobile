@@ -1,7 +1,8 @@
-import { lazy, Suspense, useState } from 'react'
+import { lazy, Suspense, useEffect, useState } from 'react'
 import { HeroSection } from '../components/features/hero/HeroSection'
 import { Header } from '../components/layout/Header'
 import { SiteCreditFooter } from '../components/layout/SiteCreditFooter'
+import { SkipLink } from '../components/layout/SkipLink'
 import type { ScrollVideoPhase } from '../components/scroll-video-phase'
 import { BRAND_CHAMPAGNE } from '../constants/brandColors'
 import {
@@ -45,8 +46,17 @@ export function LandingPage({
   const hideHeaderDuringVideo = videoExperienceActive && scrollPhase !== null
   const goToIphoneProducts = () => onOpenProducts?.('iphones')
 
+  useEffect(() => {
+    const root = document.documentElement
+    root.classList.toggle('video-experience-active', hideHeaderDuringVideo)
+    return () => {
+      root.classList.remove('video-experience-active')
+    }
+  }, [hideHeaderDuringVideo])
+
   return (
     <div className="relative flex min-h-[100dvh] min-h-[100svh] flex-col bg-black text-white md:min-h-screen">
+      <SkipLink />
       <div
         aria-hidden="true"
         className="pointer-events-none fixed inset-0 z-0"
@@ -79,7 +89,7 @@ export function LandingPage({
         onRecursos={() => scrollSectionIntoView('recursos')}
       />
 
-      <main className="relative z-10 overflow-visible">
+      <main id="contenido" className="relative z-10 overflow-visible">
         <HeroSection
           onExploreAirPods={() => {
             setIphoneScrollActive(false)
@@ -127,7 +137,9 @@ export function LandingPage({
       >
         <SiteCreditFooter withRecursosAnchor={false} />
       </section>
-      <WhatsAppFloatingButton message="hola, vengo de la pagina web, me podrias ayudar?" />
+      {hideHeaderDuringVideo ? null : (
+        <WhatsAppFloatingButton message="hola, vengo de la pagina web, me podrias ayudar?" />
+      )}
     </div>
   )
 }

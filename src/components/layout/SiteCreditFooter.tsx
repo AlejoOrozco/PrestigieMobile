@@ -22,7 +22,7 @@ export function SiteCreditFooter({
     <footer
       id={withRecursosAnchor ? 'recursos' : undefined}
       className={[
-        'relative shrink-0 scroll-mt-16 bg-transparent px-3 pb-3 pt-0 sm:px-4 sm:pb-4',
+        'relative shrink-0 scroll-mt-20 bg-transparent pt-2 page-fab-clearance',
         className,
       ]
         .filter(Boolean)
@@ -40,18 +40,18 @@ export function SiteCreditFooter({
             <img
               src={logoSrc}
               alt="Prestigie Mobile, dispositivos Apple en Medellín"
-              className="h-14 w-auto object-contain sm:h-16 md:h-24"
+              className="h-16 w-auto object-contain sm:h-[4.5rem] md:h-24"
               loading="lazy"
               decoding="async"
             />
           </div>
 
-          <div className="w-full min-w-0 md:min-w-0">
-            <p className="text-balance text-xs leading-relaxed text-white/70 sm:text-sm md:text-pretty">
+          <div className="w-full min-w-0">
+            <p className="text-balance text-sm leading-relaxed text-white/75 md:text-pretty">
               Prestigie Mobile vende dispositivos Apple de alta calidad a bajo
               precio en Medellín: iPhones usados y certificados y AirPods.
             </p>
-            <p className="mt-2 text-balance text-xs leading-relaxed text-white/55 sm:text-sm md:text-pretty">
+            <p className="mt-2 text-balance text-sm leading-relaxed text-white/60 md:text-pretty">
               Todos los derechos reservados para{' '}
               <a
                 href="https://www.prestigiemobile.com"
@@ -63,18 +63,18 @@ export function SiteCreditFooter({
                 www.prestigiemobile.com
               </a>
             </p>
-            <p className="mt-2 text-balance text-xs leading-relaxed text-white/55 sm:text-sm md:text-pretty">
+            <p className="mt-2 text-balance text-sm leading-relaxed text-white/60 md:text-pretty">
               Esta página fue creada por{' '}
               <a
                 href={ZAZ_AGENCY_URL}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="group inline-flex items-center gap-1.5 align-middle"
+                className="group inline-flex min-h-11 items-center gap-1.5 align-middle"
               >
                 <img
                   src={zazLogoSrc}
                   alt=""
-                  className="size-4 object-contain opacity-45 transition-opacity group-hover:opacity-75 sm:size-5"
+                  className="size-5 object-contain opacity-45 transition-opacity group-hover:opacity-75"
                   loading="lazy"
                   decoding="async"
                 />
