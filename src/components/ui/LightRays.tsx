@@ -117,6 +117,12 @@ const LightRays: FC<LightRaysProps> = ({
   const [isDocumentVisible, setIsDocumentVisible] = useState(
     () => typeof document === 'undefined' || document.visibilityState === 'visible',
   )
+  const [prefersReducedMotion, setPrefersReducedMotion] = useState(() => {
+    if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') {
+      return false
+    }
+    return window.matchMedia('(prefers-reduced-motion: reduce)').matches
+  })
   const observerRef = useRef<IntersectionObserver | null>(null)
 
   useEffect(() => {
@@ -149,7 +155,22 @@ const LightRays: FC<LightRaysProps> = ({
   }, [])
 
   useEffect(() => {
-    if (!isVisible || !isDocumentVisible || paused || !containerRef.current) return
+    const mediaQuery = window.matchMedia('(prefers-reduced-motion: reduce)')
+    const onChange = () => setPrefersReducedMotion(mediaQuery.matches)
+    mediaQuery.addEventListener('change', onChange)
+    return () => mediaQuery.removeEventListener('change', onChange)
+  }, [])
+
+  useEffect(() => {
+    if (
+      !isVisible ||
+      !isDocumentVisible ||
+      paused ||
+      prefersReducedMotion ||
+      !containerRef.current
+    ) {
+      return
+    }
 
     if (cleanupFunctionRef.current) {
       cleanupFunctionRef.current()
@@ -419,6 +440,7 @@ void main() {
     isVisible,
     isDocumentVisible,
     paused,
+    prefersReducedMotion,
     raysOrigin,
     raysColor,
     raysSpeed,

@@ -46,6 +46,12 @@ function isSectionVisiblyOnScreen(element: HTMLElement | null): boolean {
   return rect.top < viewportHeight * 0.92 && rect.bottom > viewportHeight * 0.08
 }
 
+function alignSectionToViewport(element: HTMLElement | null): void {
+  if (!element) return
+  const top = window.scrollY + element.getBoundingClientRect().top
+  window.scrollTo({ top, left: 0, behavior: 'auto' })
+}
+
 export function ScrollVideoSection({
   id,
   experience,
@@ -74,7 +80,11 @@ export function ScrollVideoSection({
   }, [phase, onPhaseChange])
 
   useLayoutEffect(() => {
-    containerRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+    alignSectionToViewport(containerRef.current)
+    const frame = requestAnimationFrame(() => {
+      alignSectionToViewport(containerRef.current)
+    })
+    return () => cancelAnimationFrame(frame)
   }, [])
 
   const tryPlaySeq1 = useCallback(() => {
@@ -278,28 +288,28 @@ export function ScrollVideoSection({
           />
         </div>
 
-        <div className="relative z-[3] flex min-h-0 flex-1 flex-col items-center justify-center px-5 py-8 sm:px-6 pointer-events-none">
+        <div className="relative z-[3] flex min-h-0 flex-1 flex-col items-center justify-center px-4 py-8 sm:px-6 pointer-events-none">
           <div className="relative grid w-full max-w-4xl grid-cols-1 grid-rows-1 place-items-center">
             <div className="col-start-1 row-start-1 flex w-full flex-col items-center gap-3 text-center">
               <p
-                className="scroll-video-copy scroll-video-copy--seq1 max-w-4xl text-center text-3xl font-medium leading-[1.25] tracking-wide sm:text-4xl sm:leading-[1.28] md:text-5xl md:leading-[1.3]"
-                style={{ letterSpacing: '0.06em' }}
+                className="scroll-video-copy scroll-video-copy--seq1 max-w-4xl text-center text-[clamp(1.55rem,6.2vw,3rem)] font-medium leading-[1.25] tracking-wide"
+                style={{ letterSpacing: '0.04em' }}
               >
                 <ShinyText
                   text={copy.seq1Title}
                   {...SHINY_PROPS}
-                  className="text-3xl font-medium tracking-[0.06em] sm:text-4xl md:text-5xl"
+                  className="text-[clamp(1.55rem,6.2vw,3rem)] font-medium tracking-[0.04em]"
                 />
               </p>
               {copy.seq1Subtitle ? (
                 <p
-                  className="scroll-video-copy scroll-video-copy--seq1 scroll-video-copy--delay-1 max-w-2xl text-center text-sm font-medium leading-relaxed sm:text-base sm:leading-relaxed"
-                  style={{ letterSpacing: '0.04em' }}
+                  className="scroll-video-copy scroll-video-copy--seq1 scroll-video-copy--delay-1 max-w-2xl px-1 text-center text-[clamp(0.875rem,2.8vw,1rem)] font-medium leading-relaxed"
+                  style={{ letterSpacing: '0.03em' }}
                 >
                   <ShinyText
                     text={copy.seq1Subtitle}
                     {...SHINY_PROPS}
-                    className="text-sm sm:text-base"
+                    className="text-[clamp(0.875rem,2.8vw,1rem)]"
                   />
                 </p>
               ) : null}
@@ -307,21 +317,21 @@ export function ScrollVideoSection({
 
             <div className="col-start-1 row-start-1 flex w-full flex-col items-center gap-2 text-center">
               <h2
-                className="scroll-video-copy scroll-video-copy--seq2 max-w-4xl text-3xl font-medium leading-[1.28] tracking-wide sm:text-4xl sm:leading-[1.3] md:text-5xl md:leading-[1.32]"
-                style={{ letterSpacing: '0.06em' }}
+                className="scroll-video-copy scroll-video-copy--seq2 max-w-4xl text-center text-[clamp(1.55rem,6.2vw,3rem)] font-medium leading-[1.28] tracking-wide"
+                style={{ letterSpacing: '0.04em' }}
               >
                 <ShinyText
                   text={copy.seq2Title}
                   {...SHINY_PROPS}
-                  className="text-3xl font-medium tracking-[0.06em] sm:text-4xl md:text-5xl"
+                  className="text-[clamp(1.55rem,6.2vw,3rem)] font-medium tracking-[0.04em]"
                 />
               </h2>
               {copy.seq2Subtitle ? (
-                <p className="scroll-video-copy scroll-video-copy--seq2 scroll-video-copy--delay-1 mx-auto mt-1 max-w-xl text-sm sm:mt-2 sm:text-base">
+                <p className="scroll-video-copy scroll-video-copy--seq2 scroll-video-copy--delay-1 mx-auto mt-1 max-w-xl px-1 text-sm sm:mt-2 sm:text-base">
                   <ShinyText
                     text={copy.seq2Subtitle}
                     {...SHINY_PROPS}
-                    className="text-sm sm:text-base"
+                    className="text-[clamp(0.875rem,2.8vw,1rem)]"
                   />
                 </p>
               ) : null}
@@ -330,7 +340,7 @@ export function ScrollVideoSection({
                   <button
                     type="button"
                     onClick={onViewProducts}
-                    className="pointer-events-auto w-full rounded-full border border-[#c9a882]/45 bg-black/40 px-6 py-3 text-sm font-medium tracking-wide transition-colors hover:bg-[#c9a882]/15 sm:text-base"
+                    className="pointer-events-auto inline-flex min-h-12 w-full items-center justify-center rounded-full border border-[#c9a882]/45 bg-black/40 px-6 py-3 text-sm font-medium tracking-wide transition-colors hover:bg-[#c9a882]/15 sm:text-base"
                     style={{ color: BRAND_CHAMPAGNE }}
                   >
                     {copy.ctaLabel}
@@ -342,7 +352,7 @@ export function ScrollVideoSection({
         </div>
 
         <div
-          className="scroll-video-hint pointer-events-none absolute bottom-[max(1.25rem,env(safe-area-inset-bottom,0px))] left-1/2 z-[4] w-[min(100%,24rem)] -translate-x-1/2 px-4 sm:bottom-[12%]"
+          className="scroll-video-hint pointer-events-none absolute bottom-[max(5.25rem,calc(env(safe-area-inset-bottom,0px)+4.75rem))] left-1/2 z-[4] w-[min(100%,24rem)] -translate-x-1/2 px-4 sm:bottom-[16%]"
           role="status"
           aria-live="polite"
         >
@@ -350,17 +360,17 @@ export function ScrollVideoSection({
             <ShinyText
               text={copy.scrollHint}
               {...SHINY_PROPS}
-              className="text-xs font-medium tracking-wide sm:text-sm"
+              className="text-[clamp(0.75rem,2.6vw,0.875rem)] font-medium tracking-wide"
             />
           </span>
         </div>
 
         {onGoToProducts ? (
-          <div className="absolute bottom-[max(0.75rem,env(safe-area-inset-bottom,0px))] left-1/2 z-[5] -translate-x-1/2 sm:bottom-6">
+          <div className="absolute bottom-[max(1.25rem,calc(env(safe-area-inset-bottom,0px)+1rem))] left-1/2 z-[5] -translate-x-1/2 sm:bottom-6">
             <button
               type="button"
               onClick={onGoToProducts}
-              className="pointer-events-auto rounded-full border border-[#c9a882]/45 bg-black/40 px-4 py-1.5 text-[11px] font-medium tracking-wide text-[#c9a882] transition-colors hover:bg-[#c9a882]/15 sm:text-xs"
+              className="pointer-events-auto inline-flex min-h-11 items-center rounded-full border border-[#c9a882]/45 bg-black/40 px-4 py-2 text-xs font-medium tracking-wide text-[#c9a882] transition-colors hover:bg-[#c9a882]/15 sm:text-sm"
             >
               ir a los productos
             </button>

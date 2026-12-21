@@ -10,10 +10,8 @@ import serie3_2 from '../assets/mock/products/Serie 3/serie3_2.webp'
 import serie3_main from '../assets/mock/products/Serie 3/serie3_main.webp'
 
 import { SEO_AIRPODS } from '../constants/seo'
-import {
-  ProductCatalogPage,
-  type CatalogProduct,
-} from './ProductCatalogPage'
+import type { CatalogProduct } from '../components/catalog/catalog-types'
+import { ProductCatalogPage } from './ProductCatalogPage'
 
 type ProductsTestPageProps = {
   onInicio: () => void

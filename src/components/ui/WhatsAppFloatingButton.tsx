@@ -17,12 +17,16 @@ export function WhatsAppFloatingButton({
       rel="noopener noreferrer"
       aria-label="Contactar por WhatsApp"
       className={[
-        'fixed bottom-4 right-4 z-40 inline-flex h-12 w-12 items-center justify-center rounded-full border border-[#c9a882]/50 bg-black/55 shadow-[0_16px_36px_-18px_rgba(201,168,130,0.7)] backdrop-blur-sm transition-colors hover:bg-[#c9a882]/12 sm:bottom-5 sm:right-5',
+        'fixed z-40 inline-flex h-12 w-12 items-center justify-center rounded-full border border-[#c9a882]/50 bg-black/70 shadow-[0_16px_36px_-18px_rgba(201,168,130,0.7)] backdrop-blur-sm transition-colors hover:bg-[#c9a882]/12',
         className,
       ]
         .filter(Boolean)
         .join(' ')}
-      style={{ color: BRAND_CHAMPAGNE }}
+      style={{
+        color: BRAND_CHAMPAGNE,
+        right: 'max(1rem, var(--safe-right))',
+        bottom: 'max(1rem, var(--safe-bottom))',
+      }}
     >
       <svg
         viewBox="0 0 24 24"

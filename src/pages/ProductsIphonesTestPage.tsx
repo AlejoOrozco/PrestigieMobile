@@ -1,8 +1,6 @@
 import { SEO_IPHONES } from '../constants/seo'
-import {
-  ProductCatalogPage,
-  type CatalogProduct,
-} from './ProductCatalogPage'
+import type { CatalogProduct } from '../components/catalog/catalog-types'
+import { ProductCatalogPage } from './ProductCatalogPage'
 
 type ProductsIphonesTestPageProps = {
   onInicio: () => void
